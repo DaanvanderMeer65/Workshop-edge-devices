@@ -2,8 +2,8 @@
 #include "painlessMesh.h"
 #include <ArduinoJson.h>
 
-#define MESH_PREFIX "ESP32_MESH"
-#define MESH_PASSWORD "MeshPassword123"
+#define MESH_PREFIX "ESP32_MESH"        // Vul hier de naam van je mesh-netwerk in. Zorg dat deze naam hetzelfde is voor alle ESP32's in het mesh-netwerk.
+#define MESH_PASSWORD "MeshPassword123" // Vul hier het wachtwoord van je mesh-netwerk in. Zorg dat dit hetzelfde is voor alle ESP32's in het mesh-netwerk.
 #define MESH_PORT 5555
 #define WIFI_CHANNEL 6
 
