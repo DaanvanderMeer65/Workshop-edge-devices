@@ -1,0 +1,100 @@
+#include <Arduino.h>
+#include "painlessMesh.h"
+#include <ArduinoJson.h>
+
+#define MESH_PREFIX "ESP32_MESH"
+#define MESH_PASSWORD "MeshPassword123"
+#define MESH_PORT 5555
+#define WIFI_CHANNEL 6
+
+// Node configuratie
+// Pas deze waarden per ESP32 aan.
+
+// ESP32_1:
+#define NODE_NAME "ESP32_1"
+#define SENSOR_NAME "temperature"
+#define TEST_VALUE 23.5
+
+/*
+ESP32_2:
+#define NODE_NAME       "ESP32_2"
+#define SENSOR_NAME     "humidity"
+#define TEST_VALUE      55
+
+ESP32_3:
+#define NODE_NAME       "ESP32_3"
+#define SENSOR_NAME     "light"
+#define TEST_VALUE      450
+*/
+
+const unsigned long SEND_INTERVAL = 5000;
+unsigned long lastSend = 0;
+
+Scheduler userScheduler;
+painlessMesh mesh;
+
+float readSensorValue()
+{
+    // Tijdelijke testwaarde.
+    // Vervang dit door de echte sensoruitlezing.
+
+    return TEST_VALUE;
+}
+
+void sendSensorData()
+{
+    float value = readSensorValue();
+
+    JsonDocument doc;
+
+    doc["node"] = NODE_NAME;
+    doc["sensor"] = SENSOR_NAME;
+    doc["value"] = value;
+
+    String message;
+
+    serializeJson(doc, message);
+
+    Serial.println("Verstuurd bericht:");
+    Serial.println(message);
+
+    // Verstuur naar het mesh-netwerk.
+    mesh.sendBroadcast(message);
+}
+
+void setup()
+{
+    Serial.begin(115200);
+
+    mesh.setDebugMsgTypes(
+        ERROR | STARTUP | CONNECTION);
+
+    mesh.init(
+        MESH_PREFIX,
+        MESH_PASSWORD,
+        &userScheduler,
+        MESH_PORT,
+        WIFI_AP_STA,
+        WIFI_CHANNEL);
+
+    // Instellen als normale mesh-node.
+    mesh.setRoot(false);
+    mesh.setContainsRoot(true);
+
+    Serial.println("Sensor-node gestart.");
+    Serial.print("Node: ");
+    Serial.println(NODE_NAME);
+}
+
+void loop()
+{
+    mesh.update();
+
+    unsigned long now = millis();
+
+    if (now - lastSend >= SEND_INTERVAL)
+    {
+        lastSend = now;
+        sendSensorData();
+    }
+}
