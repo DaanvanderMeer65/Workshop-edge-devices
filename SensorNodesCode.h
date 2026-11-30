@@ -35,7 +35,6 @@ painlessMesh mesh;
 
 float readSensorValue()
 {
-    // Tijdelijke testwaarde.
     // Vervang dit door de echte sensoruitlezing.
 
     return TEST_VALUE;
