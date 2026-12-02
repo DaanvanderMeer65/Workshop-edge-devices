@@ -15,8 +15,10 @@
 #define SENSOR_NAME "DHT22"                 // Vul hier de naam van je sensor in
 #define MEASUREMENT_TYPE_TEMP "temperature" // Vul hier het type meting in dat je wilt doorsturen naar de website. Bijvoorbeeld: "temperature", "humidity", "light", enzovoort. Maak er eventueel een tweede type aan als je meerdere types wilt doorsturen naar de website.
 #define MEASUREMENT_TYPE_HUMIDITY "humidity"
-float testTemperature = 22.5; // Vervang dit door de echte sensoruitlezing.
-float testHumidity = 55.0;    // Vervang dit door de echte sensor
+
+// vervang dit door de echte sensoruitlezing.
+float testTemperature = 22.5;
+float testHumidity = 55.0;
 
 /*
 ESP32_2:
