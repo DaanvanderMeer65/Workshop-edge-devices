@@ -15,7 +15,8 @@
 #define SENSOR_NAME "DHT22"                 // Vul hier de naam van je sensor in
 #define MEASUREMENT_TYPE_TEMP "temperature" // Vul hier het type meting in dat je wilt doorsturen naar de website. Bijvoorbeeld: "temperature", "humidity", "light", enzovoort. Maak er eventueel een tweede type aan als je meerdere types wilt doorsturen naar de website.
 #define MEASUREMENT_TYPE_HUMIDITY "humidity"
-#define TEST_VALUE 23.5
+float testTemperature = 22.5; // Vervang dit door de echte sensoruitlezing.
+float testHumidity = 55.0;    // Vervang dit door de echte sensor
 
 /*
 ESP32_2:
@@ -37,11 +38,12 @@ unsigned long lastSend = 0;
 Scheduler userScheduler;
 painlessMesh mesh;
 
-float readSensorValue()
+void readSensorValue()
 {
     // Vervang dit door de echte sensoruitlezing.
 
-    return TEST_VALUE;
+    testTemperature = 22.5;
+    testHumidity = 55.0;
 }
 
 void sendSensorData()
