@@ -11,19 +11,20 @@
 // Pas deze waarden per ESP32 aan.
 
 // ESP32_1:
-#define NODE_NAME "ESP32_1"
-#define SENSOR_NAME "temperature"
+#define NODE_NAME "ESP32_1"            // Vul hier de naam van je node in. Zorg dat deze naam uniek is voor elke ESP32 in het mesh-netwerk.
+#define SENSOR_NAME "DHT22"            // Vul hier de naam van je sensor in
+#define MEASUREMENT_TYPE "temperature" // Vul hier het type meting in dat je wilt doorsturen naar de website. Bijvoorbeeld: "temperature", "humidity", "light", enzovoort.
 #define TEST_VALUE 23.5
 
 /*
 ESP32_2:
 #define NODE_NAME       "ESP32_2"
-#define SENSOR_NAME     "humidity"
+#define SENSOR_NAME     "anemometer"
 #define TEST_VALUE      55
 
 ESP32_3:
 #define NODE_NAME       "ESP32_3"
-#define SENSOR_NAME     "light"
+#define SENSOR_NAME     "luxsensor"
 #define TEST_VALUE      450
 */
 
@@ -48,6 +49,7 @@ void sendSensorData()
 
     doc["node"] = NODE_NAME;
     doc["sensor"] = SENSOR_NAME;
+    doc["type"] = MEASUREMENT_TYPE;
     doc["value"] = value;
 
     String message;

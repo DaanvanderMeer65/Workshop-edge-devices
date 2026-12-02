@@ -4,24 +4,26 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
+#define GROUP_NAME "groep1" // Vul hier de naam van je groep in. Zorg dat deze naam hetzelfde is voor alle ESP32's in het mesh-netwerk.
+
 #define MESH_PREFIX "ESP32_MESH"        // Vul hier de naam van je mesh-netwerk in. Je kan hiervoor je groepsnaam gebruiken
 #define MESH_PASSWORD "MeshPassword123" // Vul hier het wachtwoord van je mesh-netwerk in. Je kan hiervoor een willekeurig wachtwoord gebruiken.
 #define MESH_PORT 5555
 #define WIFI_CHANNEL 6
 
-#define WIFI_SSID "JOUW_WIFI_NAAM"           // Vul hier de naam van je wifi-netwerk in.
-#define WIFI_PASSWORD "JOUW_WIFI_WACHTWOORD" // Vul hier het wachtwoord van je wifi-netwerk in.
+#define WIFI_SSID "WIFI_NAAM"           // Vul hier de naam van je wifi-netwerk in.
+#define WIFI_PASSWORD "WIFI_WACHTWOORD" // Vul hier het wachtwoord van je wifi-netwerk in.
 
-// Vul hier het IP-adres van de website in.
-IPAddress MQTT_BROKER(1, 2, 3, 4); // Vervang dit door het IP-adres van de website
+IPAddress MQTT_BROKER(0, 0, 0, 0); // Vervang dit door het IP-adres van de website
 
 #define MQTT_PORT 1883
 // Het aantal topics dat je gebruikt is afhankelijk van het aantal meettypes dat je wilt doorsturen naar de website. Dus 1 topic voor temperatuur, 1 topic voor luchtvochtigheid, 1 topic voor lichtintensiteit, enzovoort.
-#define MQTT_TOPIC "mesh/{groepsnaam}/{meettype}" // Vul voor groepsnaam de naam van je groep in en voor meettype de naam van de meettype in, bijvoorbeeld: mesh/groep1/temperatuur
+#define MQTT_TOPIC "mesh/" + GROUP_NAME + "/{meettype}" // Vul voor groepsnaam de naam van je groep in en voor meettype de naam van de meettype in, bijvoorbeeld: mesh/groep1/temperatuur
 // De structuur van het JSON-bericht dat je naar de website stuurt is als volgt en is hetzelfde voor alle meettypes:
 // {
 //   "value": 0.0, // De meetwaarde van de sensor
 // }
+#define TEST_TOPIC "mesh/test" // Dit is een testtopic dat je kan gebruiken om te testen of de ESP32 coördinator correct berichten kan versturen naar de website. Je kan dit topic gebruiken om een testbericht te versturen, bijvoorbeeld: mesh/groep1/test
 
 Scheduler userScheduler;
 painlessMesh mesh;
@@ -138,6 +140,18 @@ void setup()
     mesh.setContainsRoot(true);
 
     mesh.onReceive(&receivedCallback);
+
+    if (mqttClient.connected())
+    {
+        char message[128];
+
+        snprintf(
+            message,
+            sizeof(message),
+            "{\"group_name\":\"" GROUP_NAME "\"}");
+
+        mqttClient.publish(TEST_TOPIC, message);
+    }
 
     Serial.println("Coördinator gestart.");
 }
