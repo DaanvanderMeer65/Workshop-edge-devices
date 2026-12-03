@@ -14,11 +14,11 @@
 #define WIFI_SSID "WIFI_NAAM"           // Vul hier de naam van je wifi-netwerk in.
 #define WIFI_PASSWORD "WIFI_WACHTWOORD" // Vul hier het wachtwoord van je wifi-netwerk in.
 
-IPAddress MQTT_BROKER(0, 0, 0, 0); // Vervang dit door het IP-adres van de website
+IPAddress MQTT_BROKER(0, 0, 0, 0); // Vervang dit door het IP-adres van de mqtt broker.
 
 #define MQTT_PORT 1883
 // Het aantal topics dat je gebruikt is afhankelijk van het aantal meettypes dat je wilt doorsturen naar de website. Dus 1 topic voor temperatuur, 1 topic voor luchtvochtigheid, 1 topic voor lichtintensiteit, enzovoort.
-#define MQTT_TOPIC "mesh/" + GROUP_NAME + "/{meettype}" // Vul voor groepsnaam de naam van je groep in en voor meettype de naam van de meettype in, bijvoorbeeld: mesh/groep1/temperatuur
+#define START_MEASUREMENT_TOPIC "mesh/" + GROUP_NAME + "/" // Vul voor groepsnaam de naam van je groep in en voor meettype de naam van de meettype in, bijvoorbeeld: mesh/groep1/temperatuur
 // De structuur van het JSON-bericht dat je naar de website stuurt is als volgt en is hetzelfde voor alle meettypes:
 // {
 //   "value": 0.0, // De meetwaarde van de sensor
@@ -86,16 +86,17 @@ void receivedCallback(uint32_t from, String &msg)
 
     const char *nodeName = doc["node"];
     const char *sensorName = doc["sensor"];
+    const char *valueStr = doc["type"];
 
     if (strlen(nodeName) == 0 ||
-        strlen(sensorName) == 0)
+        strlen(sensorName) == 0 ||
+        strlen(valueStr) == 0)
     {
-        Serial.println("Node of sensor heeft geen naam.");
+        Serial.println("Node, sensor of type heeft geen naam.");
         return;
     }
 
-    if (!doc["value"].is<float>() &&
-        !doc["value"].is<int>())
+    if (!doc["value"].is<float>())
     {
         Serial.println("Meetwaarde is geen getal.");
         return;
@@ -104,8 +105,8 @@ void receivedCallback(uint32_t from, String &msg)
     if (mqttClient.connected())
     {
         bool success = mqttClient.publish(
-            MQTT_TOPIC,
-            msg.c_str());
+            START_MEASUREMENT_TOPIC + String(msg["type"].as<const char *>()),
+            "value: " + String(msg["value"].as<float>()));
 
         if (success)
             Serial.println("Bericht doorgestuurd naar MQTT.");

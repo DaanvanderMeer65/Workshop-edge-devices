@@ -35,7 +35,6 @@ painlessMesh mesh;
 void readSensorValue()
 {
     // Vervang dit door de echte sensoruitlezing.
-
     testMeasurement = 22.5;
 }
 
