@@ -11,28 +11,20 @@
 // Pas deze waarden per ESP32 aan.
 
 // ESP32_1:
-#define NODE_NAME "ESP32_1"                 // Vul hier de naam van je node in. Zorg dat deze naam uniek is voor elke ESP32 in het mesh-netwerk.
-#define SENSOR_NAME "DHT22"                 // Vul hier de naam van je sensor in
-#define MEASUREMENT_TYPE_TEMP "temperature" // Vul hier het type meting in dat je wilt doorsturen naar de website. Bijvoorbeeld: "temperature", "humidity", "light", enzovoort. Maak er eventueel een tweede type aan als je meerdere types wilt doorsturen naar de website.
-#define MEASUREMENT_TYPE_HUMIDITY "humidity"
-
-// vervang dit door de echte sensoruitlezing.
-float testTemperature = 22.5;
-float testHumidity = 55.0;
-
+#define NODE_NAME "ESP32_1" // Vul hier de naam van je node in. Zorg dat deze naam uniek is voor elke ESP32 in het mesh-netwerk.
+#define SENSOR_NAME "DHT22" // Vul hier de naam van je sensor in
 /*
 ESP32_2:
 #define NODE_NAME       "ESP32_2"
 #define SENSOR_NAME     "anemometer"
-#define MEASUREMENT_TYPE "wind_speed"
-#define TEST_VALUE      55
 
 ESP32_3:
 #define NODE_NAME       "ESP32_3"
 #define SENSOR_NAME     "luxsensor"
-#define MEASUREMENT_TYPE "lux"
-#define TEST_VALUE      450
 */
+
+// vervang dit door de echte sensoruitlezing.
+float testMeasurement;
 
 const unsigned long SEND_INTERVAL = 5000;
 unsigned long lastSend = 0;
@@ -44,30 +36,7 @@ void readSensorValue()
 {
     // Vervang dit door de echte sensoruitlezing.
 
-    testTemperature = 22.5;
-    testHumidity = 55.0;
-}
-
-void sendSensorData()
-{
-    float value = readSensorValue();
-
-    JsonDocument doc;
-
-    doc["node"] = NODE_NAME;
-    doc["sensor"] = SENSOR_NAME;
-    doc["type"] = MEASUREMENT_TYPE_TEMP;
-    doc["value"] = value;
-
-    String message;
-
-    serializeJson(doc, message);
-
-    Serial.println("Verstuurd bericht:");
-    Serial.println(message);
-
-    // Verstuur naar het mesh-netwerk.
-    mesh.sendBroadcast(message);
+    testMeasurement = 22.5;
 }
 
 void setup()
@@ -103,6 +72,5 @@ void loop()
     if (now - lastSend >= SEND_INTERVAL)
     {
         lastSend = now;
-        sendSensorData();
     }
 }
