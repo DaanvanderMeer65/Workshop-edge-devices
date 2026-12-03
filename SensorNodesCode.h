@@ -26,7 +26,7 @@ ESP32_3:
 // vervang dit door de echte sensoruitlezing.
 float testMeasurement;
 
-const unsigned long SEND_INTERVAL = 5000;
+const unsigned long SEND_INTERVAL = 3000;
 unsigned long lastSend = 0;
 
 Scheduler userScheduler;
@@ -71,5 +71,6 @@ void loop()
     if (now - lastSend >= SEND_INTERVAL)
     {
         lastSend = now;
+        readSensorValue();
     }
 }
