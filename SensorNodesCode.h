@@ -12,7 +12,7 @@
 
 // ESP32_1:
 #define NODE_NAME "ESP32_1" // Vul hier de naam van je node in. Zorg dat deze naam uniek is voor elke ESP32 in het mesh-netwerk.
-#define SENSOR_NAME "DHT22" // Vul hier de naam van je sensor in
+#define SENSOR_NAME "DHT22" // Vul hier de naam van je sensor in. Maak meerdere variabelen aan als je meerdere sensoren hebt op dezelfde node/esp32
 /*
 ESP32_2:
 #define NODE_NAME       "ESP32_2"

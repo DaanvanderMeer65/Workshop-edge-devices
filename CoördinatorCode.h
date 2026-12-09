@@ -104,9 +104,15 @@ void receivedCallback(uint32_t from, String &msg)
 
     if (mqttClient.connected())
     {
+        char *message = new char[128];
+        if (doc["warning"].isNull())
+            snprintf(message, 128, "value: %f,node: %s,sensor: %s", msg["value"].as<float>(), nodeName, sensorName);
+        else
+            snprintf(message, 128, "value: %f,node: %s,sensor: %s,warning: %s", msg["value"].as<float>(), nodeName, sensorName, msg["warning"].as<bool>());
+
         bool success = mqttClient.publish(
             START_MEASUREMENT_TOPIC + String(msg["type"].as<const char *>()),
-            "value: " + String(msg["value"].as<float>()));
+            message);
 
         if (success)
             Serial.println("Bericht doorgestuurd naar MQTT.");
