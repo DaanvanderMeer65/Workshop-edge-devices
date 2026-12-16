@@ -156,7 +156,7 @@ void setup()
 {
     Serial.begin(115200);
 
-    connectWiFi();
+    connectWifi();
 
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
 
