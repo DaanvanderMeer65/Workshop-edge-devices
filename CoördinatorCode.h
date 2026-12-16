@@ -4,26 +4,26 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
-#define GROUP_NAME "groep1" // Vul hier de naam van je groep in. Zorg dat deze naam hetzelfde is voor alle ESP32's in het mesh-netwerk.
+const char *GROUP_NAME = "groep1"; // Vul hier de naam van je groep in. Zorg dat deze naam hetzelfde is voor alle ESP32's in het mesh-netwerk.
 
-#define MESH_PREFIX "ESP32_MESH"        // Vul hier de naam van je mesh-netwerk in. Je kan hiervoor je groepsnaam gebruiken
-#define MESH_PASSWORD "MeshPassword123" // Vul hier het wachtwoord van je mesh-netwerk in. Je kan hiervoor een willekeurig wachtwoord gebruiken.
-#define MESH_PORT 5555
-#define WIFI_CHANNEL 6
+const char *MESH_PREFIX = "ESP32_MESH";        // Vul hier de naam van je mesh-netwerk in. Je kan hiervoor je groepsnaam gebruiken
+const char *MESH_PASSWORD = "MeshPassword123"; // Vul hier het wachtwoord van je mesh-netwerk in. Je kan hiervoor een willekeurig wachtwoord gebruiken.
+const int MESH_PORT = 5555;
+const int WIFI_CHANNEL = 6;
 
-#define WIFI_SSID "WIFI_NAAM"           // Vul hier de naam van je wifi-netwerk in.
-#define WIFI_PASSWORD "WIFI_WACHTWOORD" // Vul hier het wachtwoord van je wifi-netwerk in.
+const char *WIFI_SSID = "WIFI_NAAM";           // Vul hier de naam van je wifi-netwerk in.
+const char *WIFI_PASSWORD = "WIFI_WACHTWOORD"; // Vul hier het wachtwoord van je wifi-netwerk in.
 
-IPAddress MQTT_BROKER(0, 0, 0, 0); // Vervang dit door het IP-adres van de mqtt broker.
+const char *MQTT_SERVER = "0.0.0.0"; // Vervang dit door het IP-adres van de mqtt broker.
 
-#define MQTT_PORT 1883
+const int MQTT_PORT = 1883;
 // Het aantal topics dat je gebruikt is afhankelijk van het aantal meettypes dat je wilt doorsturen naar de website. Dus 1 topic voor temperatuur, 1 topic voor luchtvochtigheid, 1 topic voor lichtintensiteit, enzovoort.
-#define START_MEASUREMENT_TOPIC "mesh/" + GROUP_NAME + "/" // Vul voor groepsnaam de naam van je groep in en voor meettype de naam van de meettype in, bijvoorbeeld: mesh/groep1/temperatuur
+const char *START_MEASUREMENT_TOPIC = "mesh/" GROUP_NAME "/"; // Vul voor groepsnaam de naam van je groep in en voor meettype de naam van de meettype in, bijvoorbeeld: mesh/groep1/temperatuur
 // De structuur van het JSON-bericht dat je naar de website stuurt is als volgt en is hetzelfde voor alle meettypes:
 // {
 //   "value": 0.0, // De meetwaarde van de sensor
 // }
-#define TEST_TOPIC "mesh/test" // Dit is een testtopic dat je kan gebruiken om te testen of de ESP32 coördinator correct berichten kan versturen naar de website. Je kan dit topic gebruiken om een testbericht te versturen, bijvoorbeeld: mesh/groep1/test
+const char *TEST_TOPIC = "mesh/test"; // Dit is een testtopic dat je kan gebruiken om te testen of de ESP32 coördinator correct berichten kan versturen naar de website. Je kan dit topic gebruiken om een testbericht te versturen, bijvoorbeeld: mesh/groep1/test
 
 Scheduler userScheduler;
 painlessMesh mesh;
@@ -78,9 +78,18 @@ void receivedCallback(uint32_t from, String &msg)
 
     if (doc["node"].isNull() ||
         doc["sensor"].isNull() ||
+        doc["type"].isNull() ||
         doc["value"].isNull())
     {
         Serial.println("Verplichte velden ontbreken.");
+        return;
+    }
+
+    if (!doc["node"].is<const char *>() ||
+        !doc["sensor"].is<const char *>() ||
+        !doc["type"].is<const char *>())
+    {
+        Serial.println("Node, sensor en type moeten tekst zijn.");
         return;
     }
 
@@ -102,16 +111,24 @@ void receivedCallback(uint32_t from, String &msg)
         return;
     }
 
+    if (!doc["warning"].isNull() && !doc["warning"].is<bool>())
+    {
+        Serial.println("Waarschuwing moet true of false zijn.");
+        return;
+    }
+
     if (mqttClient.connected())
     {
-        char *message = new char[128];
+        char message[128];
         if (doc["warning"].isNull())
-            snprintf(message, 128, "value: %f,node: %s,sensor: %s", msg["value"].as<float>(), nodeName, sensorName);
+            snprintf(message, sizeof(message), "value: %f,node: %s,sensor: %s", doc["value"].as<float>(), nodeName, sensorName);
         else
-            snprintf(message, 128, "value: %f,node: %s,sensor: %s,warning: %s", msg["value"].as<float>(), nodeName, sensorName, msg["warning"].as<bool>());
+            snprintf(message, sizeof(message), "value: %f,node: %s,sensor: %s,warning: %s", doc["value"].as<float>(), nodeName, sensorName, doc["warning"].as<bool>() ? "true" : "false");
+
+        String topic = String(START_MEASUREMENT_TOPIC) + valueStr;
 
         bool success = mqttClient.publish(
-            START_MEASUREMENT_TOPIC + String(msg["type"].as<const char *>()),
+            topic.c_str(),
             message);
 
         if (success)
@@ -121,12 +138,27 @@ void receivedCallback(uint32_t from, String &msg)
     }
 }
 
+void connectWifi()
+{
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+    while (WiFi.status() != WL_CONNECTED)
+    {
+        delay(500);
+        Serial.print(".");
+    }
+
+    Serial.println();
+    Serial.println("WiFi connected");
+}
+
 void setup()
 {
     Serial.begin(115200);
 
-    mqttClient.setServer(MQTT_BROKER, MQTT_PORT);
-    mqttClient.setSocketTimeout(2);
+    connectWiFi();
+
+    mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
 
     mesh.setDebugMsgTypes(
         ERROR | STARTUP | CONNECTION);
