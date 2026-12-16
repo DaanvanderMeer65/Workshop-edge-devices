@@ -180,6 +180,13 @@ void setup()
 
     mesh.onReceive(&receivedCallback);
 
+    if (mqttClient.connect("ESP32_Coordinator"))
+    {
+        Serial.println("Connected to MQTT");
+    }
+
+    if (!mqttClient.connected())
+        Serial.println("mqtt client not connected");
     if (mqttClient.connected())
     {
         char message[128];
