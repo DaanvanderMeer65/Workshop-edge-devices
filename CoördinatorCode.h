@@ -18,7 +18,7 @@ const char *MQTT_SERVER = "0.0.0.0"; // Vervang dit door het IP-adres van de mqt
 
 const int MQTT_PORT = 1883;
 // Het aantal topics dat je gebruikt is afhankelijk van het aantal meettypes dat je wilt doorsturen naar de website. Dus 1 topic voor temperatuur, 1 topic voor luchtvochtigheid, 1 topic voor lichtintensiteit, enzovoort.
-const char *START_MEASUREMENT_TOPIC = "mesh/" GROUP_NAME "/"; // Vul voor groepsnaam de naam van je groep in en voor meettype de naam van de meettype in, bijvoorbeeld: mesh/groep1/temperatuur
+const char *START_MEASUREMENT_TOPIC_PREFIX = "mesh/"; // De groepsnaam en meettype worden later aan dit topic-prefix toegevoegd.
 // De structuur van het JSON-bericht dat je naar de website stuurt is als volgt en is hetzelfde voor alle meettypes:
 // {
 //   "value": 0.0, // De meetwaarde van de sensor
@@ -125,7 +125,7 @@ void receivedCallback(uint32_t from, String &msg)
         else
             snprintf(message, sizeof(message), "value: %f,node: %s,sensor: %s,warning: %s", doc["value"].as<float>(), nodeName, sensorName, doc["warning"].as<bool>() ? "true" : "false");
 
-        String topic = String(START_MEASUREMENT_TOPIC) + valueStr;
+        String topic = String(START_MEASUREMENT_TOPIC_PREFIX) + GROUP_NAME + "/" + valueStr;
 
         bool success = mqttClient.publish(
             topic.c_str(),
@@ -187,7 +187,8 @@ void setup()
         snprintf(
             message,
             sizeof(message),
-            "{\"group_name\":\"" GROUP_NAME "\"}");
+            "{\"group_name\":\"%s\"}",
+            GROUP_NAME);
 
         mqttClient.publish(TEST_TOPIC, message);
     }
