@@ -1,6 +1,6 @@
 #include <Arduino.h>
-#include "painlessMesh.h"
-#include <WiFiClient.h>
+#include <painlessMesh.h>
+#include <WiFi.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
@@ -9,7 +9,6 @@ const char *GROUP_NAME = "groep1"; // Vul hier de naam van je groep in. Zorg dat
 const char *MESH_PREFIX = "ESP32_MESH";        // Vul hier de naam van je mesh-netwerk in. Je kan hiervoor je groepsnaam gebruiken
 const char *MESH_PASSWORD = "MeshPassword123"; // Vul hier het wachtwoord van je mesh-netwerk in. Je kan hiervoor een willekeurig wachtwoord gebruiken.
 const int MESH_PORT = 5555;
-const int WIFI_CHANNEL = 6;
 
 const char *WIFI_SSID = "WIFI_NAAM";           // Vul hier de naam van je wifi-netwerk in.
 const char *WIFI_PASSWORD = "WIFI_WACHTWOORD"; // Vul hier het wachtwoord van je wifi-netwerk in.
@@ -149,7 +148,7 @@ void connectWifi()
     }
 
     Serial.println();
-    Serial.println("WiFi connected");
+    Serial.println("Wifi connected");
 }
 
 void setup()
@@ -167,9 +166,7 @@ void setup()
         MESH_PREFIX,
         MESH_PASSWORD,
         &userScheduler,
-        MESH_PORT,
-        WIFI_AP_STA,
-        WIFI_CHANNEL);
+        MESH_PORT);
 
     mesh.stationManual(
         WIFI_SSID,
@@ -180,15 +177,31 @@ void setup()
 
     mesh.onReceive(&receivedCallback);
 
-    if (mqttClient.connect("ESP32_Coordinator"))
+    while (!mqttClient.connected())
     {
-        Serial.println("Connected to MQTT");
+        if (WiFi.status() != WL_CONNECTED)
+        {
+            connectWifi();
+        }
+        char clientId[64];
+        snprintf(clientId, sizeof(clientId), "ESP32_Coordinator_%s", GROUP_NAME);
+        if (mqttClient.connect(clientId))
+        {
+            Serial.println("Connected to MQTT");
+        }
+        else
+        {
+            Serial.print("Failed to connect to MQTT. State: ");
+            Serial.println(mqttClient.state());
+            Serial.println("Trying to connect.");
+        }
     }
 
     if (!mqttClient.connected())
         Serial.println("mqtt client not connected");
     if (mqttClient.connected())
     {
+        Serial.println("Connected to MQTT broker. Sending test message with group name...");
         char message[128];
 
         snprintf(
