@@ -37,6 +37,11 @@ void readSensorValue()
     testMeasurement = 22.5;
 }
 
+void receivedCallback(uint32_t from, String &msg)
+{
+    Serial.printf("Message from node %u: %s\n", from, msg.c_str());
+}
+
 void setup()
 {
     Serial.begin(115200);
@@ -52,6 +57,7 @@ void setup()
 
     // Instellen als normale mesh-node.
     mesh.setRoot(false);
+    mesh.onReceive(&receivedCallback);
     mesh.setContainsRoot(true);
 
     Serial.println("Sensor-node gestart.");
