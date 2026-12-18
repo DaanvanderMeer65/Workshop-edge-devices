@@ -1,11 +1,10 @@
 #include <Arduino.h>
-#include "painlessMesh.h"
+#include <painlessMesh.h>
 #include <ArduinoJson.h>
 
 #define MESH_PREFIX "ESP32_MESH"        // Vul hier de naam van je mesh-netwerk in. Zorg dat deze naam hetzelfde is voor alle ESP32's in het mesh-netwerk.
 #define MESH_PASSWORD "MeshPassword123" // Vul hier het wachtwoord van je mesh-netwerk in. Zorg dat dit hetzelfde is voor alle ESP32's in het mesh-netwerk.
 #define MESH_PORT 5555
-#define WIFI_CHANNEL 6
 
 // Node configuratie
 // Pas deze waarden per ESP32 aan.
@@ -49,9 +48,7 @@ void setup()
         MESH_PREFIX,
         MESH_PASSWORD,
         &userScheduler,
-        MESH_PORT,
-        WIFI_AP_STA,
-        WIFI_CHANNEL);
+        MESH_PORT);
 
     // Instellen als normale mesh-node.
     mesh.setRoot(false);
